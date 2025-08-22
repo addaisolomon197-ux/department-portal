@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Department Student Portal - Mobile App</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Stylesheets -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #1e40af;
+            --accent-color: #3b82f6;
+            --text-color: #1f2937;
+            --light-bg: #f8fafc;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .card {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .timetable-cell {
+            transition: all 0.3s ease;
+        }
+        
+        .timetable-cell:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .calendar-day {
+            transition: all 0.2s ease;
+        }
+        
+        .calendar-day:hover {
+            background: rgba(59, 130, 246, 0.1);
+        }
+        
+        .offline-indicator {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+    <div id="app" class="w-full max-w-md mx-auto">
+        <!-- Login Screen -->
+        <div id="login-screen" class="screen card rounded-2xl p-8 shadow-2xl">
+            <div class="text-center mb-8">
+                <div class="w-20 h-20 mx-auto mb-4 bg-white rounded-full flex items-center justify-center">
+                    <i class="fas fa-graduation-cap text-3xl text-blue-600"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-white">Computer Science Department</h1>
+                <p class="text-blue-100 mt-2">Student Portal</p>
+            </div>
+            
+            <form id="login-form" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-white mb-2">Student ID</label>
+                    <input type="text" id="student-id" 
+                           class="form-input w-full px-4 py-3 rounded-lg bg-white/90 border border-white/30 focus:ring-2 focus:ring-blue-400 focus:border-transparent"
+                           placeholder="Enter your student ID" required>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-white mb-2">Password</label>
+                    <input type="password" id="password" 
+                           class="form-input w-full px-4 py-3 rounded-lg bg-white/90 border border-white/30 focus:ring-2 focus:ring-blue-400 focus:border-transparent"
+                           placeholder="Enter your password" required>
+                </div>
+                
+                <button type="submit" 
+                        class="btn-primary w-full text-white font-semibold py-3 px-4 rounded-lg transition duration-200">
+                    <i class="fas fa-sign-in-alt mr-2"></i>Login
+                </button>
+            </form>
+            
+            <div class="mt-6 text-center">
+                <button id="register-btn" class="text-blue-200 hover:text-white underline text-sm">
+                    Don't have an account? Register here
+                </button>
+            </div>
+            
+            <div class="mt-4 text-center">
+                <div class="offline-indicator inline-flex items-center px-3 py-1 rounded-full bg-green-100 text-green-800 text-sm">
+                    <i class="fas fa-wifi mr-2"></i>
+                    <span id="online-status">Checking...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Registration Screen -->
+        <div id="registration-screen" class="screen hidden card rounded-2xl p-6 registration-form">
+            <div class="text-center mb-6">
+                <button id="back-to-login" class="absolute left-6 top-6 text-gray-600 hover:text-gray-800">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h2 class="text-xl font-bold text-white">Create Account</h2>
+                <p class="text-blue-100">Join your department portal</p>
+            </div>
+            
+            <form id="register-form" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-white mb-2">Student ID</label>
+                    <input type="text" name="student-id" 
+                           class="form-input w-full px-4 py-3 rounded-lg bg-white/90 border border-white/30"
+                           placeholder="e.g., CS2023001" required>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-white mb-2">Full Name</label>
+                    <input type="text" name="full-name" 
+                           class="form-input w-full px-4 py-3 rounded-lg bg-white/90 border border-white/30"
+                           placeholder="Enter your full name" required>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-white mb-2">Email</label>
+                    <input type="email" name="email" 
+                           class="form-input w-full px-4 py-3 rounded-lg bg-white/90 border border-white/30"
+                           placeholder="your.email@university.edu" required>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-white mb-2">Department</label>
+                    <select name="department" class="form-input w-full px-4 py-3 rounded-lg bg-white/90 border border-white/30" required>
+                        <option value="">Select Department</option>
+                        <option value="Computer Science">Computer Science</option>
+                        <option value="Electrical Engineering">Electrical Engineering</option>
+                        <option value="Mechanical Engineering">Mechanical Engineering</option>
+                        <option value="Civil Engineering">Civil Engineering</option>
+                        <option value="Mathematics">Mathematics</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-white mb-2">Year</label>
+                    <select name="year" class="form-input w-full px-4 py-3 rounded-lg bg-white/90 border border-white/30" required>
+                        <option value="">Select Year</option>
+                        <option value="1st Year">1st Year</option>
+                        <option value="2nd Year">2nd Year</option>
+                        <option value="3rd Year">3rd Year</option>
+                        <option value="4th Year">4th Year</option>
+                        <option value="Postgraduate">Postgraduate</option>
+                    </select>
+                </div>
+                
+                <div class="flex items-center">
+                    <input type="checkbox" name="is-course-rep" id="is-course-rep" class="mr-2">
+                    <label for="is-course-rep" class="text-sm text-white">I am a Course Representative</label>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-white mb-2">Password</label>
+                    <input type="password" name="password" 
+                           class="form-input w-full px-4 py-3 rounded-lg bg-white/90 border border-white/30"
+                           placeholder="Create a password" required minlength="6">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-white mb-2">Confirm Password</label>
+                    <input type="password" name="confirm-password" 
+                           class="form-input w-full px-4 py-3 rounded-lg bg-white/90 border border-white/30"
+                           placeholder="Confirm your password" required>
+                </div>
+                
+                <button type="submit" 
+                        class="btn-primary w-full text-white font-semibold py-3 px-4 rounded-lg">
+                    <i class="fas fa-user-plus mr-2"></i>Create Account
+                </button>
+            </form>
+        </div>
+
+        <!-- Main Dashboard -->
+        <div id="dashboard" class="screen hidden">
+            <!-- Header -->
+            <div class="bg-white rounded-t-2xl p-4 shadow-lg">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-xl font-bold text-gray-800">Welcome, <span id="student-name">Student</span></h1>
+                        <p class="text-sm text-gray-600" id="current-date">Loading date...</p>
+                    </div>
+                    <button id="logout-btn" class="bg-red-500 hover:bg-red-600 text-white p-2 rounded-full">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div class="bg-white p-4 shadow-md">
+                <div class="flex space-x-2">
+                    <button id="timetable-tab" class="tab-btn flex-1 bg-blue-600 text-white py-2 px-4 rounded-lg font-semibold">
+                        <i class="fas fa-clock mr-2"></i>Timetable
+                    </button>
+                    <button id="calendar-tab" class="tab-btn flex-1 bg-gray-200 text-gray-700 py-2 px-4 rounded-lg font-semibold hover:bg-gray-300">
+                        <i class="fas fa-calendar mr-2"></i>Calendar
+                    </button>
+                    <button id="announcements-tab" class="tab-btn flex-1 bg-gray-200 text-gray-700 py-2 px-4 rounded-lg font-semibold hover:bg-gray-300">
+                        <i class="fas fa-bullhorn mr-2"></i>Announcements
+                    </button>
+                    <button id="profile-tab" class="tab-btn flex-1 bg-gray-200 text-gray-700 py-2 px-4 rounded-lg font-semibold hover:bg-gray-300">
+                        <i class="fas fa-user mr-2"></i>Profile
+                    </button>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="bg-white rounded-b-2xl p-4 shadow-lg min-h-96">
+                <!-- Timetable View -->
+                <div id="timetable-view" class="tab-content">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-lg font-semibold text-gray-800">Weekly Schedule</h2>
+                        <select id="week-selector" class="border rounded px-3 py-1 text-sm">
+                            <option value="current">Current Week</option>
+                            <option value="next">Next Week</option>
+                        </select>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <div id="timetable-content" class="min-w-full">
+                            <!-- Timetable will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Calendar View -->
+                <div id="calendar-view" class="tab-content hidden">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-lg font-semibold text-gray-800">Academic Calendar</h2>
+                        <div class="flex space-x-2">
+                            <button id="prev-month" class="p-1 rounded hover:bg-gray-100">
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <button id="next-month" class="p-1 rounded hover:bg-gray-100">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div id="calendar-content">
+                        <!-- Calendar will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- Announcements View -->
+                <div id="announcements-view" class="tab-content hidden">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-lg font-semibold text-gray-800">Announcements</h2>
+                        <button id="new-announcement-btn" class="course-rep-only bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-sm">
+                            <i class="fas fa-plus mr-1"></i>New
+                        </button>
+                    </div>
+                    
+                    <div id="announcements-content">
+                        <!-- Announcements will be loaded here -->
+                    </div>
+
+                    <!-- Announcement Form (Hidden by default) -->
+                    <div id="announcement-form" class="announcement-form fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+                        <div class="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+                            <h3 class="text-lg font-semibold mb-4">New Announcement</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Title</label>
+                                    <input type="text" id="announcement-title" class="w-full px-3 py-2 border rounded" placeholder="Enter announcement title" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Message</label>
+                                    <textarea id="announcement-message" class="w-full px-3 py-2 border rounded" rows="4" placeholder="Enter your message" required></textarea>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Attachment (Optional)</label>
+                                    <input type="file" id="announcement-attachment" class="w-full px-3 py-2 border rounded">
+                                </div>
+                                <div class="flex space-x-2">
+                                    <button id="send-announcement-btn" class="flex-1 bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded">
+                                        Send
+                                    </button>
+                                    <button id="cancel-announcement" class="flex-1 bg-gray-500 hover:bg-gray-600 text-white py-2 px-4 rounded">
+                                        Cancel
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profile View -->
+                <div id="profile-view" class="tab-content hidden">
+                    <div id="profile-content">
+                        <!-- Profile content will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Offline Status -->
+            <div class="mt-4 p-3 bg-blue-100 rounded-lg text-center">
+                <i class="fas fa-database mr-2 text-blue-600"></i>
+                <span class="text-sm text-blue-800">Data stored locally - Works offline</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="database.js"></script>
+    <script src="app.js"></script>
+
+    <script>
+        // Register service worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('service-worker.js')
+                    .then(function(registration) {
+                        console.log('ServiceWorker registration successful with scope: ', registration.scope);
+                    })
+                    .catch(function(error) {
+                        console.log('ServiceWorker registration failed: ', error);
+                    });
+            });
+        }
+
+        // Add to homescreen prompt
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            
+            // Show install prompt (you can customize this UI)
+            setTimeout(() => {
+                if (deferredPrompt && confirm('Install this app on your home screen for easy access?')) {
+                    deferredPrompt.prompt();
+                    deferredPrompt.userChoice.then((choiceResult) => {
+                        if (choiceResult.outcome === 'accepted') {
+                            console.log('User accepted the install prompt');
+                        }
+                        deferredPrompt = null;
+                    });
+                }
+            }, 3000);
+        });
+    </script>
+</body>
+</html>

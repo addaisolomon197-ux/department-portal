@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Department Student Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #1e40af;
+            --accent-color: #3b82f6;
+            --text-color: #1f2937;
+            --light-bg: #f8fafc;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .card {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .timetable-cell {
+            transition: all 0.3s ease;
+        }
+        
+        .timetable-cell:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .calendar-day {
+            transition: all 0.2s ease;
+        }
+        
+        .calendar-day:hover {
+            background: rgba(59, 130, 246, 0.1);
+        }
+        
+        .offline-indicator {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+    <div id="app" class="w-full max-w-md mx-auto">
+        <!-- Login Screen -->
+        <div id="login-screen" class="card rounded-2xl p-8 shadow-2xl">
+            <div class="text-center mb-8">
+                <div class="w-20 h-20 mx-auto mb-4 bg-white rounded-full flex items-center justify-center">
+                    <i class="fas fa-graduation-cap text-3xl text-blue-600"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-white">Computer Science Department</h1>
+                <p class="text-blue-100 mt-2">Student Portal</p>
+            </div>
+            
+            <form id="login-form" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-white mb-2">Student ID</label>
+                    <input type="text" id="student-id" 
+                           class="w-full px-4 py-3 rounded-lg bg-white/90 border border-white/30 focus:ring-2 focus:ring-blue-400 focus:border-transparent"
+                           placeholder="Enter your student ID" required>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-white mb-2">Password</label>
+                    <input type="password" id="password" 
+                           class="w-full px-4 py-3 rounded-lg bg-white/90 border border-white/30 focus:ring-2 focus:ring-blue-400 focus:border-transparent"
+                           placeholder="Enter your password" required>
+                </div>
+                
+                <button type="submit" 
+                        class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-200">
+                    <i class="fas fa-sign-in-alt mr-2"></i>Login
+                </button>
+            </form>
+            
+            <div class="mt-6 text-center">
+                <div class="offline-indicator inline-flex items-center px-3 py-1 rounded-full bg-green-100 text-green-800 text-sm">
+                    <i class="fas fa-wifi mr-2"></i>Offline Mode Available
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Dashboard (Hidden initially) -->
+        <div id="dashboard" class="hidden">
+            <!-- Header -->
+            <div class="bg-white rounded-t-2xl p-4 shadow-lg">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-xl font-bold text-gray-800">Welcome, <span id="student-name">Student</span></h1>
+                        <p class="text-sm text-gray-600" id="current-date">Loading date...</p>
+                    </div>
+                    <button id="logout-btn" class="bg-red-500 hover:bg-red-600 text-white p-2 rounded-full">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div class="bg-white p-4 shadow-md">
+                <div class="flex space-x-2">
+                    <button id="timetable-tab" class="flex-1 bg-blue-600 text-white py-2 px-4 rounded-lg font-semibold">
+                        <i class="fas fa-clock mr-2"></i>Timetable
+                    </button>
+                    <button id="calendar-tab" class="flex-1 bg-gray-200 text-gray-700 py-2 px-4 rounded-lg font-semibold hover:bg-gray-300">
+                        <i class="fas fa-calendar mr-2"></i>Calendar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="bg-white rounded-b-2xl p-4 shadow-lg min-h-96">
+                <!-- Timetable View -->
+                <div id="timetable-view">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-lg font-semibold text-gray-800">Weekly Schedule</h2>
+                        <select id="week-selector" class="border rounded px-3 py-1 text-sm">
+                            <option value="current">Current Week</option>
+                            <option value="next">Next Week</option>
+                        </select>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <div id="timetable-content" class="min-w-full">
+                            <!-- Timetable will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Calendar View -->
+                <div id="calendar-view" class="hidden">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-lg font-semibold text-gray-800">Academic Calendar</h2>
+                        <div class="flex space-x-2">
+                            <button id="prev-month" class="p-1 rounded hover:bg-gray-100">
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <button id="next-month" class="p-1 rounded hover:bg-gray-100">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div id="calendar-content">
+                        <!-- Calendar will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Offline Status -->
+            <div class="mt-4 p-3 bg-blue-100 rounded-lg text-center">
+                <i class="fas fa-database mr-2 text-blue-600"></i>
+                <span class="text-sm text-blue-800">Data stored locally - Works offline</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample department data
+        const departmentData = {
+            students: {
+                'CS2023001': { password: 'password123', name: 'John Doe', year: '3rd Year' },
+                'CS2023002': { password: 'password123', name: 'Jane Smith', year: '2nd Year' },
+                'CS2023003': { password: 'password123', name: 'Mike Johnson', year: '4th Year' }
+            },
+            timetable: {
+                current: [
+                    { day: 'Monday', time: '9:00-10:30', subject: 'Data Structures', room: 'CS-101', instructor: 'Dr. Smith' },
+                    { day: 'Monday', time: '11:00-12:30', subject: 'Algorithms', room: 'CS-102', instructor: 'Prof. Johnson' },
+                    { day: 'Tuesday', time: '10:00-11:30', subject: 'Web Development', room: 'LAB-201', instructor: 'Dr. Brown' },
+                    { day: 'Wednesday', time: '9:00-10:30', subject: 'Database Systems', room: 'CS-103', instructor: 'Prof. Davis' },
+                    { day: 'Thursday', time: '14:00-15:30', subject: 'Networking', room: 'LAB-202', instructor: 'Dr. Wilson' },
+                    { day: 'Friday', time: '11:00-12:30', subject: 'Software Engineering', room: 'CS-104', instructor: 'Prof. Taylor' }
+                ],
+                next: [
+                    { day: 'Monday', time: '9:00-10:30', subject: 'Data Structures', room: 'CS-101', instructor: 'Dr. Smith' },
+                    { day: 'Monday', time: '11:00-12:30', subject: 'Algorithms', room: 'CS-102', instructor: 'Prof. Johnson' },
+                    { day: 'Tuesday', time: '10:00-11:30', subject: 'AI Fundamentals', room: 'LAB-201', instructor: 'Dr. Green' },
+                    { day: 'Wednesday', time: '9:00-10:30', subject: 'Database Systems', room: 'CS-103', instructor: 'Prof. Davis' },
+                    { day: 'Thursday', time: '14:00-15:30', subject: 'Cloud Computing', room: 'LAB-202', instructor: 'Dr. Wilson' },
+                    { day: 'Friday', time: '11:00-12:30', subject: 'Software Engineering', room: 'CS-104', instructor: 'Prof. Taylor' }
+                ]
+            },
+            calendar: {
+                events: [
+                    { date: '2024-03-15', title: 'Midterm Exams Start', type: 'exam' },
+                    { date: '2024-03-22', title: 'Midterm Exams End', type: 'exam' },
+                    { date: '2024-04-01', title: 'Project Submission Deadline', type: 'deadline' },
+                    { date: '2024-04-15', title: 'Spring Break Starts', type: 'holiday' },
+                    { date: '2024-04-22', title: 'Classes Resume', type: 'academic' },
+                    { date: '2024-05-10', title: 'Final Exams Begin', type: 'exam' },
+                    { date: '2024-05-20', title: 'Semester Ends', type: 'academic' }
+                ]
+            }
+        };
+
+        // DOM Elements
+        const loginScreen = document.getElementById('login-screen');
+        const dashboard = document.getElementById('dashboard');
+        const loginForm = document.getElementById('login-form');
+        const logoutBtn = document.getElementById('logout-btn');
+        const timetableTab = document.getElementById('timetable-tab');
+        const calendarTab = document.getElementById('calendar-tab');
+        const timetableView = document.getElementById('timetable-view');
+        const calendarView = document.getElementById('calendar-view');
+        const weekSelector = document.getElementById('week-selector');
+        const timetableContent = document.getElementById('timetable-content');
+        const calendarContent = document.getElementById('calendar-content');
+        const studentName = document.getElementById('student-name');
+        const currentDate = document.getElementById('current-date');
+
+        // Initialize app
+        function initApp() {
+            updateCurrentDate();
+            checkSavedLogin();
+            setupEventListeners();
+            loadSampleData();
+        }
+
+        function updateCurrentDate() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            currentDate.textContent = now.toLocaleDateString('en-US', options);
+        }
+
+        function checkSavedLogin() {
+            const savedStudent = localStorage.getItem('currentStudent');
+            if (savedStudent) {
+                showDashboard(JSON.parse(savedStudent));
+            }
+        }
+
+        function setupEventListeners() {
+            loginForm.addEventListener('submit', handleLogin);
+            logoutBtn.addEventListener('click', handleLogout);
+            timetableTab.addEventListener('click', () => switchTab('timetable'));
+            calendarTab.addEventListener('click', () => switchTab('calendar'));
+            weekSelector.addEventListener('change', loadTimetable);
+            document.getElementById('prev-month').addEventListener('click', () => navigateMonth(-1));
+            document.getElementById('next-month').addEventListener('click', () => navigateMonth(1));
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const studentId = document.getElementById('student-id').value;
+            const password = document.getElementById('password').value;
+
+            if (departmentData.students[studentId] && departmentData.students[studentId].password === password) {
+                const student = { id: studentId, ...departmentData.students[studentId] };
+                localStorage.setItem('currentStudent', JSON.stringify(student));
+                showDashboard(student);
+            } else {
+                alert('Invalid student ID or password. Please try again.');
+            }
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('currentStudent');
+            loginScreen.classList.remove('hidden');
+            dashboard.classList.add('hidden');
+            document.getElementById('student-id').value = '';
+            document.getElementById('password').value = '';
+        }
+
+        function showDashboard(student) {
+            studentName.textContent = student.name;
+            loginScreen.classList.add('hidden');
+            dashboard.classList.remove('hidden');
+            loadTimetable();
+            loadCalendar();
+        }
+
+        function switchTab(tab) {
+            if (tab === 'timetable') {
+                timetableView.classList.remove('hidden');
+                calendarView.classList.add('hidden');
+                timetableTab.classList.remove('bg-gray-200', 'text-gray-700');
+                timetableTab.classList.add('bg-blue-600', 'text-white');
+                calendarTab.classList.remove('bg-blue-600', 'text-white');
+                calendarTab.classList.add('bg-gray-200', 'text-gray-700');
+            } else {
+                timetableView.classList.add('hidden');
+                calendarView.classList.remove('hidden');
+                calendarTab.classList.remove('bg-gray-200', 'text-gray-700');
+                calendarTab.classList.add('bg-blue-600', 'text-white');
+                timetableTab.classList.remove('bg-blue-600', 'text-white');
+                timetableTab.classList.add('bg-gray-200', 'text-gray-700');
+            }
+        }
+
+        function loadTimetable() {
+            const week = weekSelector.value;
+            const timetable = departmentData.timetable[week];
+            
+            const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+            let html = '<div class="grid grid-cols-1 md:grid-cols-5 gap-2">';
+            
+            days.forEach(day => {
+                const dayClasses = timetable.filter(cls => cls.day === day);
+                html += `
+                    <div class="bg-gray-50 rounded-lg p-3">
+                        <h3 class="font-semibold text-blue-600 text-center mb-2">${day}</h3>
+                        ${dayClasses.length > 0 ? dayClasses.map(cls => `
+                            <div class="timetable-cell bg-white border-l-4 border-blue-500 p-2 mb-2 rounded shadow-sm">
+                                <div class="text-sm font-medium">${cls.subject}</div>
+                                <div class="text-xs text-gray-600">${cls.time}</div>
+                                <div class="text-xs text-gray-500">${cls.room} • ${cls.instructor}</div>
+                            </div>
+                        `).join('') : '<p class="text-sm text-gray-500 text-center">No classes</p>'}
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            timetableContent.innerHTML = html;
+        }
+
+        function loadCalendar() {
+            const now = new Date();
+            const month = now.getMonth();
+            const year = now.getFullYear();
+            
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            const daysInMonth = lastDay.getDate();
+            
+            let html = `
+                <div class="text-center font-semibold text-lg mb-4">
+                    ${firstDay.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+                </div>
+                <div class="grid grid-cols-7 gap-1 mb-2">
+                    ${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => `
+                        <div class="text-center text-sm font-medium text-gray-600 py-1">${day}</div>
+                    `).join('')}
+                </div>
+                <div class="grid grid-cols-7 gap-1">
+            `;
+            
+            // Add empty cells for days before the first day of month
+            for (let i = 0; i < firstDay.getDay(); i++) {
+                html += '<div class="h-12"></div>';
+            }
+            
+            // Add days of the month
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateStr = ${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')};
+                const events = departmentData.calendar.events.filter(event => event.date === dateStr);
+                
+                html += `
+                    <div class="calendar-day h-12 border rounded flex flex-col items-center justify-center p-1 text-sm
+                        ${events.length > 0 ? 'bg-blue-50 border-blue-200' : 'border-gray-200'}">
+                        <span class="font-medium">${day}</span>
+                        ${events.length > 0 ? `
+                            <span class="text-xs ${events[0].type === 'exam' ? 'text-red-600' : 
+                                events[0].type === 'holiday' ? 'text-green-600' : 'text-blue-600'}">
+                                ●
+                            </span>
+                        ` : ''}
+                    </div>
+                `;
+            }
+            
+            html += '</div>';
+            
+            // Add events list
+            const currentEvents = departmentData.calendar.events
+                .filter(event => event.date.startsWith(${year}-${String(month + 1).padStart(2, '0')}))
+                .sort((a, b) => new Date(a.date) - new Date(b.date));
+            
+            if (currentEvents.length > 0) {
+                html += `
+                    <div class="mt-4">
+                        <h4 class="font-semibold mb-2">This Month's Events:</h4>
+                        ${currentEvents.map(event => `
+                            <div class="flex items-center mb-2 p-2 bg-gray-50 rounded">
+                                <div class="w-3 h-3 rounded-full mr-2 
+                                    ${event.type === 'exam' ? 'bg-red-500' : 
+                                      event.type === 'holiday' ? 'bg-green-500' : 'bg-blue-500'}"></div>
+                                <div>
+                                    <div class="text-sm font-medium">${event.title}</div>
+                                    <div class="text-xs text-gray-600">${new Date(event.date).toLocaleDateString()}</div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+            
+            calendarContent.innerHTML = html;
+        }
+
+        function navigateMonth(direction) {
+            // For demo purposes, we'll just reload the current month
+            loadCalendar();
+        }
+
+        function loadSampleData() {
+            // Store sample data in localStorage for offline use
+            if (!localStorage.getItem('departmentData')) {
+                localStorage.setItem('departmentData', JSON.stringify(departmentData));
+            }
+        }
+
+        // Initialize the app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
